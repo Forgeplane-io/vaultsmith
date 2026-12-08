@@ -58,6 +58,14 @@ not automatically rename resources. Keep existing resource names stable on upgra
 
 The only MCP chart value is `mcp.enabled`, which defaults to `false` and maps to `MCP_ENABLED`. Proofs expose only `proofs.enabled` and `proofs.existingSecret`; both default to disabled/empty. When enabled, the chart requires a Secret containing the fixed `keyring.json` key and mounts it read-only at `/etc/vaultsmith/attestation/keyring.json`. The chart does not parse keyring internals or expose signing, issuer, reload, KMS, policy, or verification values. `MCPGODEBUG` must be unset or empty; any non-empty value fails startup.
 
+### Helm connection test
+
+The Vaultsmith `helm test` connection check is enabled by default. Set
+`tests.enabled: false` to omit its Pod. `tests.image.repository`,
+`tests.image.tag`, and `tests.image.digest` select the probe image; the default
+is BusyBox pinned to its multi-architecture digest. If you override the image,
+set a matching tag and digest and use an image that provides `wget`.
+
 ### Published chart
 
 The public OCI chart command below uses the release-managed chart version:
@@ -96,20 +104,21 @@ for checksum producer binding and the recovery trust contract.
 
 ### Release image binding and overrides
 
-For release sources containing the packaged-digest image helper, charts packaged
-by the release workflow select
-`ghcr.io/forgeplane-io/vaultsmith@sha256:<producing-image-digest>` by default.
-Packaging records that release's build-push digest in the chart's
-`vaultsmith.io/image-digest` annotation, without changing `appVersion` or
-populating operator override values. Inspect it with `helm show chart` and
-compare it with the release workflow's image-digest summary. The image's release
-tag is `v<release-version>`; the OCI chart version has no `v` prefix.
+For release sources with the tag-preserving image helper, charts packaged by
+the release workflow select
+`ghcr.io/forgeplane-io/vaultsmith:<appVersion>@sha256:<producing-image-digest>` by
+default. The digest comes from the `vaultsmith.io/image-digest` annotation;
+inspect it with `helm show chart` and compare it with the release workflow's
+image-digest summary. The registry release tag is `v<release-version>`, while the
+OCI chart version and `appVersion` have no `v` prefix. Kubernetes uses the digest
+for pulls when both a tag and digest are present.
 
-Override precedence is explicit `image.digest`, then explicit `image.tag`, then
-the packaged release digest. Setting only `image.repository` retains the release
-digest, so a mirror must contain that exact digest. Empty `image.tag` and
-`image.digest` retain the release binding; specify a non-empty tag to opt out.
-A source chart without the release annotation retains its `appVersion` fallback.
+Setting both `image.tag` and `image.digest` renders `repository:tag@digest`.
+A digest alone still renders `repository@digest`; a tag alone renders
+`repository:tag` and takes precedence over the release annotation. Setting only
+`image.repository` retains the release binding, so a mirror must contain that
+exact digest. A source chart without the release annotation falls back to
+`appVersion` as its tag when both values are empty.
 
 When upgrading to a chart with the updated helper, omit image overrides to select
 the new release's image. A values file or `--reuse-values` that retains a

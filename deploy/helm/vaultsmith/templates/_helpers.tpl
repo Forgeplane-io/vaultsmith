@@ -81,12 +81,16 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{- define "vaultsmith.image" -}}
-{{- if .Values.image.digest }}
-{{- printf "%s@%s" .Values.image.repository .Values.image.digest }}
-{{- else if and (not .Values.image.tag) (index .Chart.Annotations "vaultsmith.io/image-digest") }}
-{{- printf "%s@%s" .Values.image.repository (index .Chart.Annotations "vaultsmith.io/image-digest") }}
+{{- $image := .Values.image -}}
+{{- $packagedDigest := index .Chart.Annotations "vaultsmith.io/image-digest" -}}
+{{- if and $image.tag $image.digest }}
+{{- printf "%s:%s@%s" $image.repository $image.tag $image.digest }}
+{{- else if $image.digest }}
+{{- printf "%s@%s" $image.repository $image.digest }}
+{{- else if and (not $image.tag) $packagedDigest }}
+{{- printf "%s:%s@%s" $image.repository .Chart.AppVersion $packagedDigest }}
 {{- else }}
-{{- printf "%s:%s" .Values.image.repository (default .Chart.AppVersion .Values.image.tag) }}
+{{- printf "%s:%s" $image.repository (default .Chart.AppVersion $image.tag) }}
 {{- end }}
 {{- end }}
 

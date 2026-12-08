@@ -46,6 +46,8 @@ Proofs are disabled by default. To enable them, create a Secret managed by your 
 
 The chart creates `ClusterIP` Services for Vaultsmith and Valkey. Ingress and NetworkPolicy are disabled by default. Put a maintained TLS and authentication edge in front of Vaultsmith. NetworkPolicy does not authenticate HTTP callers.
 
+The Vaultsmith `helm test` connection check is enabled by default; see [test image overrides](docs/deployment.md#helm-connection-test).
+
 For the complete values example, policy format, edge boundary, verification steps, and rollback guidance, see [`docs/deployment.md`](docs/deployment.md).
 
 For a source checkout, use `deploy/helm/vaultsmith` instead of the OCI reference and omit `--version`; the source chart version is maintained separately.
