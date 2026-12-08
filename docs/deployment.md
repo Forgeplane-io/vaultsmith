@@ -71,7 +71,7 @@ set a matching tag and digest and use an image that provides `wget`.
 The public OCI chart command below uses the release-managed chart version:
 
 ```sh
-VAULTSMITH_CHART_VERSION=1.0.2 # x-release-please-version
+VAULTSMITH_CHART_VERSION=1.0.3 # x-release-please-version
 helm upgrade --install vaultsmith \
   oci://ghcr.io/forgeplane-io/charts/vaultsmith \
   --version "$VAULTSMITH_CHART_VERSION" \
@@ -324,7 +324,7 @@ A Gateway, HTTPRoute, Ingress annotation, or NetworkPolicy object is not proof t
 3. Install or upgrade the release:
 
    ```sh
-   VAULTSMITH_CHART_VERSION=1.0.2 # x-release-please-version
+   VAULTSMITH_CHART_VERSION=1.0.3 # x-release-please-version
    helm upgrade --install vaultsmith \
      oci://ghcr.io/forgeplane-io/charts/vaultsmith \
      --version "$VAULTSMITH_CHART_VERSION" \

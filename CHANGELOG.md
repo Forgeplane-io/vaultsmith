@@ -10,6 +10,13 @@ All notable changes to Vaultsmith are documented here. Release Please maintains 
 - Proofs use `PUBLIC_BASE_URL` as the issuer and reload a valid changed keyring without restart. A malformed replacement keeps the previous valid keyring active.
 - When proofs are disabled, normal encrypt, decrypt, and rotate behavior remains available and no signing Secret is required.
 
+## [1.0.3](https://github.com/Forgeplane-io/vaultsmith/compare/v1.0.2...v1.0.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **helm:** preserve image tags with digests ([2871054](https://github.com/Forgeplane-io/vaultsmith/commit/28710540f4aaa0b1c541526fd3d6415abc145805))
+
 ## [1.0.2](https://github.com/Forgeplane-io/vaultsmith/compare/v1.0.1...v1.0.2) (2026-10-30)
 
 
