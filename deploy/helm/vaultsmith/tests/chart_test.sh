@@ -87,6 +87,17 @@ if grep -Fq 'PROOFS_KEYRING_FILE' "$TMP_DIR/off-default-render.yaml" || grep -Fq
   fail 'proofs-disabled render unexpectedly contains keyring wiring'
 fi
 
+grep -Eq '^[[:space:]]+image: "busybox:[[:alnum:]_.-]+@sha256:[a-f0-9]{64}"$' "$TMP_DIR/off-default-render.yaml" || fail 'default connection test image must include a tag and digest'
+test_digest='sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+render -f "$TMP_DIR/off-default.yaml" --show-only templates/tests/test-connection.yaml \
+  --set-string "tests.image.repository=registry.example.test/busybox,tests.image.tag=1.36.1,tests.image.digest=$test_digest" > "$TMP_DIR/test-image-render.yaml"
+grep -Fq "image: \"registry.example.test/busybox:1.36.1@$test_digest\"" "$TMP_DIR/test-image-render.yaml" || fail 'connection test image overrides did not render'
+render -f "$TMP_DIR/off-default.yaml" --set tests.enabled=false > "$TMP_DIR/test-disabled-render.yaml"
+if grep -Fq '# Source: vaultsmith/templates/tests/test-connection.yaml' "$TMP_DIR/test-disabled-render.yaml"; then
+  fail 'tests.enabled=false unexpectedly renders a connection test Pod'
+fi
+assert_render_fails_with 'tests/image/digest' -f "$TMP_DIR/off-default.yaml" --set-string tests.image.digest=invalid
+
 cat > "$TMP_DIR/proofs-enabled.yaml" <<'VALUES'
 auth:
   mode: "off"

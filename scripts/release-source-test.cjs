@@ -780,14 +780,15 @@ printf '%s %s\\n' "$reference" "$digest" >> "$SIGNING_MARKER"
     });
   }
 
+  const packagedImageSuffix = ':' + outputs.version + '@' + producingDigest;
   for (const [name, overrides, expected, chartArchive = archive] of [
-    ['default', [], repository + '@' + producingDigest],
+    ['default', [], repository + packagedImageSuffix],
     ['tag', ['--set-string', 'image.tag=v4.5.6'], repository + ':v4.5.6'],
     ['digest', ['--set-string', 'image.digest=' + overrideDigest], repository + '@' + overrideDigest],
-    ['both', ['--set-string', 'image.tag=v4.5.6,image.digest=' + overrideDigest], repository + '@' + overrideDigest],
+    ['both', ['--set-string', 'image.tag=v4.5.6,image.digest=' + overrideDigest], repository + ':v4.5.6@' + overrideDigest],
     ['repository', ['--set-string', 'image.repository=registry.example.test/synthetic/vaultsmith'],
-      'registry.example.test/synthetic/vaultsmith@' + producingDigest],
-    ['empty', ['--set-string', 'image.tag=,image.digest='], repository + '@' + producingDigest],
+      'registry.example.test/synthetic/vaultsmith' + packagedImageSuffix],
+    ['empty', ['--set-string', 'image.tag=,image.digest='], repository + packagedImageSuffix],
     ['tag-cleared-digest', ['--set-string', 'image.tag=v4.5.6,image.digest='], repository + ':v4.5.6'],
     ['older-helper-default', [], repository + ':' + outputs.version, legacyArchive],
     ['older-helper-digest', ['--set-string', 'image.digest=' + producingDigest],

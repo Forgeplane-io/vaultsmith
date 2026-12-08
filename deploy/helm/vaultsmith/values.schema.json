@@ -14,6 +14,24 @@
         "digest": { "type": "string", "pattern": "^$|^sha256:[a-f0-9]{64}$" }
       }
     },
+    "tests": {
+      "type": "object",
+      "required": ["enabled", "image"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "image": {
+          "type": "object",
+          "required": ["repository", "tag", "digest"],
+          "additionalProperties": false,
+          "properties": {
+            "repository": { "type": "string", "minLength": 1 },
+            "tag": { "type": "string", "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$" },
+            "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+          }
+        }
+      }
+    },
     "containerPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "mcp": {
       "type": "object",

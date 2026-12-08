@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the BusyBox Helm test image tag and its separate digest",
+      "managerFilePatterns": ["/^deploy\/helm\/vaultsmith\/values\\.yaml$/"],
+      "matchStrings": [
+        "(?:^|\\r?\\n)    repository: (?<depName>busybox)\\r?\\n    tag: \"(?<currentValue>[^\"\\r\\n]+)\"\\r?\\n    digest: \"(?<currentDigest>sha256:[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}
